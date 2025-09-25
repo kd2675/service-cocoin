@@ -1,5 +1,6 @@
-package com.example.cocoin.service.mattermost.database.rep.jpa.mattermost.sent;
+package com.example.cocoin.database.crawling.repository;
 
+import com.example.cocoin.database.crawling.entity.MattermostSentEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

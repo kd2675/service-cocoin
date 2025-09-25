@@ -1,4 +1,4 @@
-package com.example.cocoin.service.mattermost.database.rep.jpa.mattermost.sent;
+package com.example.cocoin.database.crawling.entity;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;

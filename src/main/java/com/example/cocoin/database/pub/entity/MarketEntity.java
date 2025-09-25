@@ -1,4 +1,4 @@
-package com.example.cocoin.service.cocoin.database.rep.jpa.order;
+package com.example.cocoin.database.pub.entity;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Max;
@@ -15,28 +15,22 @@ import org.example.database.common.jpa.CommonDateEntity;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "order_entity")
-public class OrderEntity extends CommonDateEntity {
+@Table(name = "market_entity")
+public class MarketEntity extends CommonDateEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
     private Long id;
-
-    //b, s
-    @Column(name = "order_slct", nullable = false, length = 2)
-    private String orderSlct;
-
     //BTC
-    @Column(name = "coin_slct", nullable = false, length = 10)
+    @Column(name = "coin_slct", nullable = false, length = 10, updatable = false)
     private String coinSlct;
-
     //l, s
-    @Column(name = "margin_slct", nullable = false, length = 1)
+    @Column(name = "margin_slct", nullable = false, length = 1, updatable = false)
     private String marginSlct;
 
     @Max(500)
     @Min(1)
-    @Column(name = "margin", nullable = false)
+    @Column(name = "margin", nullable = false, updatable = false)
     private Integer margin;
 
     @Column(name = "price", nullable = false)
@@ -45,8 +39,22 @@ public class OrderEntity extends CommonDateEntity {
     @Column(name = "cnt", nullable = false)
     private Double cnt;
 
+    @Column(name = "clean_price", nullable = false)
+    private Double cleanPrice;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private UserEntity userEntity;
 
+    public void marketAdjust(
+            Double newPrice, Double newCnt, Double newCleanPrice
+    ) {
+        this.price = newPrice;
+        this.cnt = newCnt;
+        this.cleanPrice = newCleanPrice;
+    }
+
+    public void sell(Double cnt){
+        this.cnt = cnt;
+    }
 }

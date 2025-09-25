@@ -1,4 +1,4 @@
-package com.example.cocoin.service.coin.database;
+package com.example.cocoin.database.crawling;
 
 import com.zaxxer.hikari.HikariDataSource;
 import org.example.database.common.datasource.RoutingDataSource;
@@ -22,46 +22,46 @@ import java.util.Map;
 @Configuration
 @EnableTransactionManagement
 @EnableJpaRepositories(
-        basePackages = "com.example.cocoin.service.coin.database.rep.jpa",
-        entityManagerFactoryRef = "coinEntityManagerFactory",
-        transactionManagerRef = "coinTransactionManager"
+        basePackages = "com.example.cocoin.database.crawling.repository",
+        entityManagerFactoryRef = "crawlingEntityManagerFactory",
+        transactionManagerRef = "crawlingTransactionManager"
 )
-public class CoinDataConfig {
-    @ConfigurationProperties("database.datasource.coin.master")
+public class CrawlingDataConfig {
+    @ConfigurationProperties("database.datasource.crawling.master")
     @Bean
-    public DataSourceProperties coinMasterDatasourceProperties() {
+    public DataSourceProperties crawlingMasterDatasourceProperties() {
         return new DataSourceProperties();
     }
 
-    @ConfigurationProperties("database.datasource.coin.master.configure")
+    @ConfigurationProperties("database.datasource.crawling.master.configure")
     @Bean
-    public DataSource coinMasterDatasource() {
-        return coinMasterDatasourceProperties()
+    public DataSource crawlingMasterDatasource() {
+        return crawlingMasterDatasourceProperties()
                 .initializeDataSourceBuilder()
                 .type(HikariDataSource.class)
                 .build();
     }
 
-    @ConfigurationProperties("database.datasource.coin.slave1")
+    @ConfigurationProperties("database.datasource.crawling.slave1")
     @Bean
-    public DataSourceProperties coinSlave1DatasourceProperties() {
+    public DataSourceProperties crawlingSlave1DatasourceProperties() {
         return new DataSourceProperties();
     }
 
-    @ConfigurationProperties("database.datasource.coin.slave1.configure")
+    @ConfigurationProperties("database.datasource.crawling.slave1.configure")
     @Bean
-    public DataSource coinSlave1Datasource() {
-        return coinSlave1DatasourceProperties()
+    public DataSource crawlingSlave1Datasource() {
+        return crawlingSlave1DatasourceProperties()
                 .initializeDataSourceBuilder()
                 .type(HikariDataSource.class)
                 .build();
     }
 
-    @Bean(name = "coinEntityManagerFactory")
-    public LocalContainerEntityManagerFactoryBean coinEntityManagerFactory(
+    @Bean(name = "crawlingEntityManagerFactory")
+    public LocalContainerEntityManagerFactoryBean crawlingEntityManagerFactory(
             EntityManagerFactoryBuilder builder,
-            @Qualifier("coinMasterDatasource") DataSource masterDatasource,
-            @Qualifier("coinSlave1Datasource") DataSource slaveDatasource
+            @Qualifier("crawlingMasterDatasource") DataSource masterDatasource,
+            @Qualifier("crawlingSlave1Datasource") DataSource slaveDatasource
     ) {
         RoutingDataSource routingDataSource = new RoutingDataSource();
         Map<Object, Object> datasourceMap = new HashMap<Object, Object>() {
@@ -87,13 +87,13 @@ public class CoinDataConfig {
                 .dataSource(new LazyConnectionDataSourceProxy(routingDataSource))
                 .packages("com.example.cocoin.service.coin.database.rep.jpa")
                 .properties(properties)
-                .persistenceUnit("coinEntityManagerFactory")
+                .persistenceUnit("crawlingEntityManagerFactory")
                 .build();
     }
 
-    @Bean(name = "coinTransactionManager")
-    public PlatformTransactionManager coinTransactionManager(
-            final @Qualifier("coinEntityManagerFactory") LocalContainerEntityManagerFactoryBean localContainerEntityManagerFactoryBean
+    @Bean(name = "crawlingTransactionManager")
+    public PlatformTransactionManager crawlingTransactionManager(
+            final @Qualifier("crawlingEntityManagerFactory") LocalContainerEntityManagerFactoryBean localContainerEntityManagerFactoryBean
     ) {
         return new JpaTransactionManager(localContainerEntityManagerFactoryBean.getObject());
     }

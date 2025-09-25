@@ -1,6 +1,6 @@
-package com.example.cocoin.service.coin.database.rep.jpa.coin;
+package com.example.cocoin.database.crawling.dto;
 
-import jakarta.persistence.Column;
+import com.example.cocoin.database.crawling.entity.CoinEntity;
 import lombok.Data;
 
 import java.time.LocalDateTime;

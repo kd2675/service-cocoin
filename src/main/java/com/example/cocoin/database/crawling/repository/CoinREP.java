@@ -1,5 +1,6 @@
-package com.example.cocoin.service.coin.database.rep.jpa.coin;
+package com.example.cocoin.database.crawling.repository;
 
+import com.example.cocoin.database.crawling.entity.CoinEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

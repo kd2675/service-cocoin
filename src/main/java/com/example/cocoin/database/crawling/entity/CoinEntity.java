@@ -1,4 +1,4 @@
-package com.example.cocoin.service.coin.database.rep.jpa.coin;
+package com.example.cocoin.database.crawling.entity;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;

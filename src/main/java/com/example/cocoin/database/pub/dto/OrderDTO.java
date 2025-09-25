@@ -1,5 +1,6 @@
-package com.example.cocoin.service.cocoin.database.rep.jpa.order;
+package com.example.cocoin.database.pub.dto;
 
+import com.example.cocoin.database.pub.entity.OrderEntity;
 import lombok.Getter;
 import lombok.ToString;
 import org.example.database.database.auth.dto.UserDTO;

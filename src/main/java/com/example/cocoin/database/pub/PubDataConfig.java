@@ -1,4 +1,4 @@
-package com.example.cocoin.service.cocoin.database;
+package com.example.cocoin.database.pub;
 
 import com.zaxxer.hikari.HikariDataSource;
 import org.example.database.common.datasource.RoutingDataSource;
@@ -8,6 +8,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.orm.jpa.EntityManagerFactoryBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.jdbc.datasource.LazyConnectionDataSourceProxy;
 import org.springframework.orm.jpa.JpaTransactionManager;
@@ -22,78 +23,83 @@ import java.util.Map;
 @Configuration
 @EnableTransactionManagement
 @EnableJpaRepositories(
-        basePackages = "com.example.cocoin.service.cocoin.database.rep.jpa",
-        entityManagerFactoryRef = "cocoinEntityManagerFactory",
-        transactionManagerRef = "cocoinTransactionManager"
+        basePackages = {"com.example.cocoin.database.pub.repository"},
+        entityManagerFactoryRef = "pubEntityManagerFactory",
+        transactionManagerRef = "pubTransactionManager"
 )
-public class CocoinDataConfig {
-    @ConfigurationProperties("database.datasource.cocoin.master")
+public class PubDataConfig {
     @Bean
-    public DataSourceProperties cocoinMasterDatasourceProperties() {
+    @Primary
+    @ConfigurationProperties("database.datasource.pub.master")
+    public DataSourceProperties pubMasterDatasourceProperties() {
         return new DataSourceProperties();
     }
 
-    @ConfigurationProperties("database.datasource.cocoin.master.configure")
     @Bean
-    public DataSource cocoinMasterDatasource() {
-        return cocoinMasterDatasourceProperties()
-                .initializeDataSourceBuilder()
-                .type(HikariDataSource.class)
-                .build();
-    }
-
-    @ConfigurationProperties("database.datasource.cocoin.slave1")
-    @Bean
-    public DataSourceProperties cocoinSlave1DatasourceProperties() {
-        return new DataSourceProperties();
-    }
-
-    @ConfigurationProperties("database.datasource.cocoin.slave1.configure")
-    @Bean
-    public DataSource cocoinSlave1Datasource() {
-        return cocoinSlave1DatasourceProperties()
+    @Primary
+    @ConfigurationProperties("database.datasource.pub.master.configure")
+    public DataSource pubMasterDatasource() {
+        return pubSlave1DatasourceProperties()
                 .initializeDataSourceBuilder()
                 .type(HikariDataSource.class)
                 .build();
     }
 
     @Bean
-    public LocalContainerEntityManagerFactoryBean cocoinEntityManagerFactory(
+    @ConfigurationProperties("database.datasource.pub.slave1")
+    public DataSourceProperties pubSlave1DatasourceProperties() {
+        return new DataSourceProperties();
+    }
+
+    @Bean
+    @ConfigurationProperties("database.datasource.pub.slave1.configure")
+    public DataSource pubSlave1Datasource() {
+        return pubSlave1DatasourceProperties()
+                .initializeDataSourceBuilder()
+                .type(HikariDataSource.class)
+                .build();
+    }
+
+    @Bean(name = "pubEntityManagerFactory")
+    @Primary
+    public LocalContainerEntityManagerFactoryBean pubEntityManagerFactory(
             EntityManagerFactoryBuilder builder,
-            @Qualifier("cocoinMasterDatasource") DataSource masterDatasource,
-            @Qualifier("cocoinSlave1Datasource") DataSource slaveDatasource
+            @Qualifier("pubMasterDatasource") DataSource masterDataSource,
+            @Qualifier("pubSlave1Datasource") DataSource slave1DataSource
     ) {
         RoutingDataSource routingDataSource = new RoutingDataSource();
         Map<Object, Object> datasourceMap = new HashMap<Object, Object>() {
             {
-                put("master", masterDatasource);
-                put("slave", slaveDatasource);
+                put("master", masterDataSource);
+                put("slave", slave1DataSource);
             }
         };
 
         routingDataSource.setTargetDataSources(datasourceMap);
-        routingDataSource.setDefaultTargetDataSource(masterDatasource);
+        routingDataSource.setDefaultTargetDataSource(masterDataSource);
         routingDataSource.afterPropertiesSet();
 
         HashMap<String, Object> properties = new HashMap<>();
         properties.put("hibernate.hbm2ddl.auto", "validate");
 //        properties.put("hibernate.hbm2ddl.auto", "create");
+//        properties.put("hibernate.dialect", "org.hibernate.dialect.MySQL5InnoDBDialect");
         properties.put("hibernate.default_batch_fetch_size", 1000);
         properties.put("hibernate.show_sql", false);
         properties.put("hibernate.format_sql", true);
         properties.put("hibernate.use_sql_comments", true);
 
-        return builder
-                .dataSource(new LazyConnectionDataSourceProxy(routingDataSource))
-                .packages("com.example.cocoin.service.cocoin.database.rep.jpa", "org.example.database.database.auth.rep.jpa")
+        return builder.dataSource(new LazyConnectionDataSourceProxy(routingDataSource))
+                .packages("com.example.cocoin.database.pub.entity, org.example.database.database.auth.entity")
+//                .packages("org.example.database.database.auth.rep.jpa")
                 .properties(properties)
-                .persistenceUnit("cocoinEntityManagerFactory")
+                .persistenceUnit("pubEntityManager")
                 .build();
     }
 
-    @Bean(name = "cocoinTransactionManager")
-    public PlatformTransactionManager cocoinTransactionManager(
-            final @Qualifier("cocoinEntityManagerFactory") LocalContainerEntityManagerFactoryBean localContainerEntityManagerFactoryBean
+    @Bean(name = "pubTransactionManager")
+    @Primary
+    public PlatformTransactionManager pubTransactionManager(
+            final @Qualifier("pubEntityManagerFactory") LocalContainerEntityManagerFactoryBean localContainerEntityManagerFactoryBean
     ) {
         return new JpaTransactionManager(localContainerEntityManagerFactoryBean.getObject());
     }

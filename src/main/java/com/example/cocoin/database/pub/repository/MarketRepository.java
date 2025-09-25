@@ -1,5 +1,6 @@
-package com.example.cocoin.service.cocoin.database.rep.jpa.market;
+package com.example.cocoin.database.pub.repository;
 
+import com.example.cocoin.database.pub.entity.MarketEntity;
 import org.example.database.database.auth.entity.UserEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.lang.NonNull;

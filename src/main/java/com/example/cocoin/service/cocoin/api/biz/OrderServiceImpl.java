@@ -1,14 +1,13 @@
 package com.example.cocoin.service.cocoin.api.biz;
 
-import com.example.cocoin.service.auth.database.rep.jpa.user.UserREP;
+import com.example.cocoin.database.crawling.repository.CoinREP;
+import com.example.cocoin.database.pub.dto.OrderDTO;
+import com.example.cocoin.database.pub.entity.MarketEntity;
+import com.example.cocoin.database.pub.entity.OrderEntity;
+import com.example.cocoin.database.pub.repository.MarketRepository;
+import com.example.cocoin.database.pub.repository.OrderRepository;
 import com.example.cocoin.service.cocoin.api.dto.DelOrderDTO;
 import com.example.cocoin.service.cocoin.api.dto.InsOrderDTO;
-import com.example.cocoin.service.cocoin.database.rep.jpa.market.MarketEntity;
-import com.example.cocoin.service.cocoin.database.rep.jpa.market.MarketRepository;
-import com.example.cocoin.service.cocoin.database.rep.jpa.order.OrderDTO;
-import com.example.cocoin.service.cocoin.database.rep.jpa.order.OrderEntity;
-import com.example.cocoin.service.cocoin.database.rep.jpa.order.OrderRepository;
-import com.example.cocoin.service.coin.database.rep.jpa.coin.CoinREP;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.core.response.base.exception.GeneralException;
@@ -28,7 +27,6 @@ import java.util.Objects;
 @RequiredArgsConstructor
 @Slf4j
 public class OrderServiceImpl implements OrderService {
-    private final UserREP userREP;
     private final OrderRepository orderRepository;
     private final MarketRepository marketRepository;
 
