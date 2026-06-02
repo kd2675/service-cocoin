@@ -1,9 +1,9 @@
 package com.example.cocoin.service.cocoin.api.act;
 
+import com.example.cocoin.database.pub.dto.OrderDTO;
 import com.example.cocoin.service.cocoin.api.biz.OrderService;
 import com.example.cocoin.service.cocoin.api.dto.DelOrderDTO;
 import com.example.cocoin.service.cocoin.api.dto.InsOrderDTO;
-import com.example.cocoin.service.cocoin.database.rep.jpa.order.OrderDTO;
 import com.example.cocoin.utils.BithumbApiUtil;
 import com.example.cocoin.utils.vo.*;
 import jakarta.validation.Valid;
@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.example.core.response.base.dto.ResponseDTO;
 import org.example.core.response.base.dto.ResponseDataDTO;
 import org.example.core.response.base.vo.Code;
+import org.example.database.database.auth.context.UserContext;
 import org.example.database.database.auth.entity.UserEntity;
 import org.example.log.annotation.Timer;
 import org.springframework.web.bind.annotation.*;
@@ -26,19 +27,19 @@ public class OrderController {
     private final BithumbApiUtil bithumbApiUtil;
 
     @PostMapping("/order")
-    public ResponseDTO order(@Valid @RequestBody InsOrderDTO insOrderDTO, UserEntity userEntity) {
+    public ResponseDTO order(@Valid @RequestBody InsOrderDTO insOrderDTO, UserContext userContext) {
 //        if (bindingResult.hasErrors()) {
 //            System.out.println("test");
 //        }
 
-        OrderDTO order = orderService.order(insOrderDTO, userEntity);
+        OrderDTO order = orderService.order(insOrderDTO, userContext);
 
         return ResponseDataDTO.of(order);
     }
 
     @PostMapping("/cancel")
-    public ResponseDTO cancel(@RequestBody DelOrderDTO delOrderDTO, UserEntity userEntity) {
-        orderService.cancel(delOrderDTO, userEntity);
+    public ResponseDTO cancel(@RequestBody DelOrderDTO delOrderDTO, UserContext userContext) {
+        orderService.cancel(delOrderDTO, userContext);
 
         return ResponseDTO.of(true, Code.OK);
     }

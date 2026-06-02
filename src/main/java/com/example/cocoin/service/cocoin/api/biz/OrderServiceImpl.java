@@ -12,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.core.response.base.exception.GeneralException;
 import org.example.core.response.base.vo.Code;
+import org.example.database.database.auth.context.UserContext;
 import org.example.database.database.auth.entity.UserEntity;
 import org.example.log.annotation.LogOrder;
 import org.example.log.annotation.Timer;
@@ -36,11 +37,11 @@ public class OrderServiceImpl implements OrderService {
     @Transactional
     @LogOrder
     @Timer
-    public OrderDTO order(InsOrderDTO insOrderDTO, UserEntity userEntity) {
+    public OrderDTO order(InsOrderDTO insOrderDTO, UserContext userContext) {
         if ("b".equals(insOrderDTO.getOrderSlct())) {
-            this.orderBuy(insOrderDTO, userEntity);
+            this.orderBuy(insOrderDTO, userContext);
         } else if ("s".equals(insOrderDTO.getOrderSlct())) {
-            this.orderSell(insOrderDTO, userEntity);
+            this.orderSell(insOrderDTO, userContext);
         } else {
             throw new GeneralException(Code.VALIDATION_ERROR);
         }
@@ -67,7 +68,7 @@ public class OrderServiceImpl implements OrderService {
             throw new GeneralException(Code.NOT_ENOUGH_POINT);
         }
 
-        List<OrderEntity> byUserEntityAndOrderSlctAndCoinSlctAndMarginSlct = orderRepository.findByUserEntityAndOrderSlctAndCoinSlctAndMarginSlct(
+        List<OrderEntity> byUserEntityAndOrderSlctAndCoinSlctAndMarginSlct = orderRepository.findByUserEntity_IdAndOrderSlctAndCoinSlctAndMarginSlct(
                 userEntity,
                 insOrderDTO.getOrderSlct(),
                 insOrderDTO.getCoinSlct(),
@@ -109,7 +110,7 @@ public class OrderServiceImpl implements OrderService {
     }
 
     private void orderSell(InsOrderDTO insOrderDTO, UserEntity userEntity) {
-        Double orderCnt = orderRepository.findByUserEntityAndOrderSlctAndCoinSlctAndMarginSlct(
+        Double orderCnt = orderRepository.findByUserEntity_IdAndOrderSlctAndCoinSlctAndMarginSlct(
                         userEntity,
                         insOrderDTO.getOrderSlct(),
                         insOrderDTO.getCoinSlct(),
