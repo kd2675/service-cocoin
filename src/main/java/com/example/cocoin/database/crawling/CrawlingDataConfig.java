@@ -85,7 +85,7 @@ public class CrawlingDataConfig {
 
         return builder
                 .dataSource(new LazyConnectionDataSourceProxy(routingDataSource))
-                .packages("com.example.cocoin.service.coin.database.rep.jpa")
+                .packages("com.example.cocoin.database.crawling.entity")
                 .properties(properties)
                 .persistenceUnit("crawlingEntityManagerFactory")
                 .build();

@@ -15,7 +15,7 @@ public class AuthRequestFilter implements HandlerInterceptor {
         String getAdminHeader = Optional.ofNullable(request.getHeader("Auth-header")).orElse("");
         //preflight options요청 pass
 
-        if (request.getMethod().equals(HttpMethod.OPTIONS.name()) || request.getServletPath().contains("/health")) {
+        if (request.getMethod().equals(HttpMethod.OPTIONS.name())) {
             return true;
         }
 

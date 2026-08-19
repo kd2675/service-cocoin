@@ -26,7 +26,7 @@ public class OrderController {
 
     private final BithumbApiUtil bithumbApiUtil;
 
-    @PostMapping("/order")
+    @PostMapping("/ctf/order")
     public ResponseDTO order(@Valid @RequestBody InsOrderDTO insOrderDTO, UserContext userContext) {
 //        if (bindingResult.hasErrors()) {
 //            System.out.println("test");
@@ -37,7 +37,7 @@ public class OrderController {
         return ResponseDataDTO.of(order);
     }
 
-    @PostMapping("/cancel")
+    @PostMapping("/ctf/cancel")
     public ResponseDTO cancel(@RequestBody DelOrderDTO delOrderDTO, UserContext userContext) {
         orderService.cancel(delOrderDTO, userContext);
 
@@ -45,7 +45,7 @@ public class OrderController {
     }
 
     @Timer
-    @GetMapping("/ctf/chart/ticker")
+    @GetMapping("/chart/ticker")
     public ResponseDTO ticker() {
 
         BithumbTickerVO btc = bithumbApiUtil.ticker("BTC");
@@ -56,7 +56,7 @@ public class OrderController {
     }
 
     @Timer
-    @GetMapping("/ctf/chart/candles")
+    @GetMapping("/chart/candles")
     public ResponseDTO candles() {
 
 //        BithumbTickerVO btc = bithumbApiUtil.ticker("BTC");
@@ -67,7 +67,7 @@ public class OrderController {
     }
 
     @Timer
-    @GetMapping("/ctf/chart/bid")
+    @GetMapping("/chart/bid")
     public ResponseDTO bid() {
         BithumbOrderbookVO orderbook = bithumbApiUtil.orderbook("BTC");
 

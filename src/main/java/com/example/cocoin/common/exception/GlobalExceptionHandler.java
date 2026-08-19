@@ -13,7 +13,6 @@ import org.example.core.utils.ClientUtil;
 import org.example.core.utils.ServerTypeUtils;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -21,12 +20,11 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
-import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 
 @Slf4j
 @RestControllerAdvice(annotations = {RestController.class})
-public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
+public class GlobalExceptionHandler {
 //    @ExceptionHandler
 //    public ResponseEntity<Object> exception(
 //            Exception e,
@@ -69,18 +67,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     private ResponseEntity<Object> handleExceptionInternal(Exception e, Code errorCode,
                                                            HttpHeaders headers, HttpStatus status, WebRequest request) {
-        return super.handleExceptionInternal(
-                e,
+        return new ResponseEntity<>(
                 ResponseErrorDTO.of(errorCode, errorCode.getMessage(e)),
                 headers,
-                status,
-                request
+                status
         );
-    }
-
-    @Override
-    protected ResponseEntity<Object> handleExceptionInternal(Exception e, Object body, HttpHeaders headers, HttpStatusCode statusCode, WebRequest request) {
-        return handleExceptionInternal(e, body, headers, statusCode, request);
     }
 
     @ExceptionHandler
