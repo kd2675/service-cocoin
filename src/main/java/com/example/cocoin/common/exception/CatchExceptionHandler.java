@@ -6,15 +6,12 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.util.HashMap;
 import java.util.Map;
 
 
 @Slf4j
-@RestControllerAdvice(annotations = {RestController.class})
 public class CatchExceptionHandler {
     @ExceptionHandler(value = { HttpMessageNotReadableException.class })
     public void exceptionHandle(HttpServletRequest req) {

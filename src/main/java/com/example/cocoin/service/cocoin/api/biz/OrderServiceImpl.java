@@ -1,18 +1,19 @@
 package com.example.cocoin.service.cocoin.api.biz;
 
-import com.example.cocoin.service.auth.database.rep.jpa.user.UserREP;
+import com.example.cocoin.database.crawling.repository.CoinREP;
+import com.example.cocoin.database.pub.dto.OrderDTO;
+import com.example.cocoin.database.pub.entity.MarketEntity;
+import com.example.cocoin.database.pub.entity.OrderEntity;
+import com.example.cocoin.database.pub.repository.MarketRepository;
+import com.example.cocoin.database.pub.repository.OrderRepository;
+import com.example.cocoin.database.pub.repository.UserRepository;
 import com.example.cocoin.service.cocoin.api.dto.DelOrderDTO;
 import com.example.cocoin.service.cocoin.api.dto.InsOrderDTO;
-import com.example.cocoin.service.cocoin.database.rep.jpa.market.MarketEntity;
-import com.example.cocoin.service.cocoin.database.rep.jpa.market.MarketRepository;
-import com.example.cocoin.service.cocoin.database.rep.jpa.order.OrderDTO;
-import com.example.cocoin.service.cocoin.database.rep.jpa.order.OrderEntity;
-import com.example.cocoin.service.cocoin.database.rep.jpa.order.OrderRepository;
-import com.example.cocoin.service.coin.database.rep.jpa.coin.CoinREP;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.core.response.base.exception.GeneralException;
 import org.example.core.response.base.vo.Code;
+import org.example.database.database.auth.context.UserContext;
 import org.example.database.database.auth.entity.UserEntity;
 import org.example.log.annotation.LogOrder;
 import org.example.log.annotation.Timer;
@@ -28,9 +29,9 @@ import java.util.Objects;
 @RequiredArgsConstructor
 @Slf4j
 public class OrderServiceImpl implements OrderService {
-    private final UserREP userREP;
     private final OrderRepository orderRepository;
     private final MarketRepository marketRepository;
+    private final UserRepository userRepository;
 
     private final CoinREP coinREP;
 
@@ -38,7 +39,9 @@ public class OrderServiceImpl implements OrderService {
     @Transactional
     @LogOrder
     @Timer
-    public OrderDTO order(InsOrderDTO insOrderDTO, UserEntity userEntity) {
+    public OrderDTO order(InsOrderDTO insOrderDTO, UserContext userContext) {
+        UserEntity userEntity = getUserEntity(userContext);
+
         if ("b".equals(insOrderDTO.getOrderSlct())) {
             this.orderBuy(insOrderDTO, userEntity);
         } else if ("s".equals(insOrderDTO.getOrderSlct())) {
@@ -69,8 +72,8 @@ public class OrderServiceImpl implements OrderService {
             throw new GeneralException(Code.NOT_ENOUGH_POINT);
         }
 
-        List<OrderEntity> byUserEntityAndOrderSlctAndCoinSlctAndMarginSlct = orderRepository.findByUserEntityAndOrderSlctAndCoinSlctAndMarginSlct(
-                userEntity,
+        List<OrderEntity> byUserEntityAndOrderSlctAndCoinSlctAndMarginSlct = orderRepository.findByUserEntity_IdAndOrderSlctAndCoinSlctAndMarginSlct(
+                userEntity.getId(),
                 insOrderDTO.getOrderSlct(),
                 insOrderDTO.getCoinSlct(),
                 insOrderDTO.getMarginSlct()
@@ -111,8 +114,8 @@ public class OrderServiceImpl implements OrderService {
     }
 
     private void orderSell(InsOrderDTO insOrderDTO, UserEntity userEntity) {
-        Double orderCnt = orderRepository.findByUserEntityAndOrderSlctAndCoinSlctAndMarginSlct(
-                        userEntity,
+        Double orderCnt = orderRepository.findByUserEntity_IdAndOrderSlctAndCoinSlctAndMarginSlct(
+                        userEntity.getId(),
                         insOrderDTO.getOrderSlct(),
                         insOrderDTO.getCoinSlct(),
                         insOrderDTO.getMarginSlct()
@@ -135,7 +138,8 @@ public class OrderServiceImpl implements OrderService {
     @Override
     @Transactional
     @LogOrder
-    public void cancel(DelOrderDTO delOrderDTO, UserEntity userEntity) {
+    public void cancel(DelOrderDTO delOrderDTO, UserContext userContext) {
+        UserEntity userEntity = getUserEntity(userContext);
 
         OrderEntity orderEntity = orderRepository.findByIdIn(
                 Collections.singletonList(
@@ -152,6 +156,15 @@ public class OrderServiceImpl implements OrderService {
         orderRepository.delete(orderEntity);
 
         double fullPrice = orderEntity.getPrice() * orderEntity.getCnt();
+    }
+
+    private UserEntity getUserEntity(UserContext userContext) {
+        if (userContext == null || userContext.getUserId() == null) {
+            throw new GeneralException(Code.NO_SEARCH_USER);
+        }
+
+        return userRepository.findById(userContext.getUserId())
+                .orElseThrow(() -> new GeneralException(Code.NO_SEARCH_USER));
     }
 
 //    @Override

@@ -1,0 +1,9 @@
+package com.example.cocoin.database.crawling.repository;
+
+import com.example.cocoin.database.crawling.entity.MattermostSentEntity;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public interface MattermostSentREP extends JpaRepository<MattermostSentEntity, Long> {
+}
