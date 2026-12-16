@@ -9,7 +9,12 @@ import org.springframework.web.servlet.ModelAndView;
 import java.util.Optional;
 
 public class AuthRequestFilter implements HandlerInterceptor {
-    private String key = "second";
+    private final String key;
+
+    public AuthRequestFilter(String key) {
+        this.key = key;
+    }
+
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
         String getAdminHeader = Optional.ofNullable(request.getHeader("Auth-header")).orElse("");
@@ -19,7 +24,8 @@ public class AuthRequestFilter implements HandlerInterceptor {
             return true;
         }
 
-        if (!key.equals(getAdminHeader)) {
+        if (key.isBlank() || !key.equals(getAdminHeader)) {
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             return false;
         }
 

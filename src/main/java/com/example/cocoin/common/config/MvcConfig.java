@@ -1,5 +1,6 @@
 package com.example.cocoin.common.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import com.example.cocoin.common.config.interceptor.AuthRequestFilter;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -31,6 +32,9 @@ import java.util.List;
 @EnableWebMvc
 @RequiredArgsConstructor
 public class MvcConfig implements WebMvcConfigurer {
+    @Value("${INTERNAL_AUTH_HEADER_VALUE}")
+    private String internalHeader;
+
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         registry.addResourceHandler("/js/**").addResourceLocations("classpath:/static/js/");
@@ -63,7 +67,7 @@ public class MvcConfig implements WebMvcConfigurer {
 
     @Bean
     public AuthRequestFilter authRequestFilter() {
-        return new AuthRequestFilter();
+        return new AuthRequestFilter(internalHeader);
     }
 
     @Override

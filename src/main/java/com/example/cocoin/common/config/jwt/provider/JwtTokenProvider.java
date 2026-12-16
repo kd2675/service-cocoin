@@ -1,5 +1,6 @@
 package com.example.cocoin.common.config.jwt.provider;
 
+import org.springframework.beans.factory.annotation.Value;
 import io.jsonwebtoken.Jwts;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -9,7 +10,8 @@ import org.springframework.stereotype.Component;
 @Component
 @RequiredArgsConstructor
 public class JwtTokenProvider {
-    private String SECRET_KEY = "your_secret_key";
+    @Value("${COCOIN_JWT_SECRET}")
+    private String secretKey;
 
     public String resolveToken(String token) {
         return token.substring(7);
@@ -17,7 +19,7 @@ public class JwtTokenProvider {
 
     private String extractUsername(String token) {
         return Jwts.parser()
-                .setSigningKey(SECRET_KEY)
+                .setSigningKey(secretKey)
                 .parseClaimsJws(token)
                 .getBody()
                 .getSubject();
@@ -25,7 +27,7 @@ public class JwtTokenProvider {
 
     public String getUserEmail(String token) {
         return Jwts.parser()
-                .setSigningKey(SECRET_KEY)
+                .setSigningKey(secretKey)
                 .parseClaimsJws(token)
                 .getBody()
                 .getSubject();
